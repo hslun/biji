@@ -1,0 +1,16 @@
+{
+  "name": "biji",
+  "version": "1.0.0",
+  "description": "一个本地运行的知识库应用，包含前端页面和后端服务，后端使用 TinyDB 存储问答对。",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "playwright": "^1.58.2"
+  }
+}

@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+python311/
+
+# Node / frontend tooling
+node_modules/
+
+# Local app data
+data/
+logs/
+artifacts/
+tmp_test_media/
+
+# Build and release outputs
+build/
+dist/
+release/
+*.spec.tmp
+*.zip
+*.exe
+python-installer.exe
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

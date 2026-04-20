@@ -1,0 +1,345 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>知识库</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <aside class="sidebar-panel">
+        <section class="hero-panel">
+          <p class="eyebrow">KNOWLEDGE BASE</p>
+          <div class="hero-title-row">
+            <h1>知识库</h1>
+            <button id="openQaModalBtn" class="hero-action-btn unified-action-btn" type="button">新增问答</button>
+          </div>
+          <div class="hero-copy-row">
+            <p id="heroSubhead" class="hero-subhead"></p>
+            <button id="editHeroBtn" class="text-btn hero-edit-btn" type="button">编辑文案</button>
+          </div>
+          <section class="search-dock sidebar-search-dock">
+            <label class="search-box fixed-search-box">
+              <span>快速查询</span>
+              <input id="searchInput" type="text" placeholder="" />
+            </label>
+            <p class="toolbar-note">问题、答案和标签都会参与搜索。</p>
+          </section>
+          <div class="tag-board">
+            <div class="section-head">
+              <h2>标签</h2>
+              <div class="section-head-actions">
+                <button id="clearTagFilterBtn" class="text-btn hidden" type="button">清除筛选</button>
+                <button id="manageVisibleTagsBtn" class="hero-action-btn unified-action-btn secondary-action-btn" type="button">展示标签</button>
+                <button id="newTagBtn" class="hero-action-btn unified-action-btn secondary-action-btn" type="button">新增标签</button>
+              </div>
+            </div>
+            <div id="tagListWrap" class="tag-list-wrap">
+              <div id="tagList" class="tag-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="quickSection" class="toolbar inline-toolbar collapsible-section" data-collapsed="false">
+          <div class="section-head compact-head">
+            <h2>快捷区</h2>
+            <button class="collapse-btn" type="button" data-collapse-target="#quickSection" aria-expanded="true">收起</button>
+          </div>
+          <div class="collapsible-body">
+            <div class="toolbar-group">
+              <p class="toolbar-label">快捷操作</p>
+              <div class="toolbar-actions">
+                <label class="ghost-btn upload-btn unified-action-btn secondary-action-btn" for="importInput">导入 Excel</label>
+                <input id="importInput" type="file" accept=".xlsx,.xlsm,.xltx,.xltm" hidden />
+                <button id="templateBtn" class="ghost-btn unified-action-btn secondary-action-btn" type="button">导出模板</button>
+                <button id="exportBtn" class="primary-btn unified-action-btn" type="button">导出数据</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="statsSection" class="stats-panel collapsible-section" data-collapsed="true">
+          <div class="section-head compact-head">
+            <h2>概览</h2>
+            <button class="collapse-btn" type="button" data-collapse-target="#statsSection" aria-expanded="false">展开</button>
+          </div>
+          <div class="collapsible-body hidden">
+          <div id="statsGrid" class="stats-grid"></div>
+          </div>
+        </section>
+      </aside>
+
+      <main class="content-panel">
+        <section class="list-card">
+          <div class="card-head">
+            <h2>问答列表</h2>
+          </div>
+          <div class="list-head-tools">
+            <div class="batch-actions">
+                <button id="selectPageBtn" class="ghost-btn" type="button">全选本页</button>
+                <button id="clearSelectionBtn" class="ghost-btn" type="button">清空选择</button>
+                <button id="deleteSelectedBtn" class="danger-btn" type="button">批量删除</button>
+                <button id="deleteFilteredBtn" class="danger-btn hidden" type="button">删除当前搜索结果</button>
+            </div>
+            <div class="list-sort-actions">
+              <label class="sort-box inline-sort-box uniform-tool">
+                <span>排序</span>
+                <select id="sortSelect">
+                  <option value="copy_desc" selected>按热度</option>
+                  <option value="updated_desc">按更新时间</option>
+                  <option value="question_asc">按问题排序</option>
+                  <option value="created_desc">按创建时间</option>
+                </select>
+              </label>
+              <label class="sort-box inline-sort-box page-size-box uniform-tool">
+                <span>每页</span>
+                <select id="pageSizeSelect">
+                  <option value="10">10 条</option>
+                  <option value="20" selected>20 条</option>
+                  <option value="50">50 条</option>
+                </select>
+              </label>
+              <span id="resultMeta" class="meta-text toolbar-meta">0 条结果</span>
+            </div>
+          </div>
+          <p class="list-note">点击答案可直接复制，点击标签可快速筛选。</p>
+          <div id="activeFilter" class="active-filter hidden"></div>
+          <div id="resultList" class="result-list"></div>
+          <div id="pagination" class="pagination"></div>
+        </section>
+      </main>
+    </div>
+
+    <div id="tagModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop" data-close-modal="true"></div>
+      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="tagModalTitle">
+        <div class="modal-head">
+          <h3 id="tagModalTitle">新增标签</h3>
+          <button id="tagModalClose" class="text-btn" type="button">关闭</button>
+        </div>
+        <form id="tagForm" class="modal-form">
+          <input id="tagEditId" type="hidden" />
+          <label>
+            <span>标签名称</span>
+            <input id="tagNameInput" type="text" maxlength="50" required />
+          </label>
+          <div class="modal-actions">
+            <button id="tagDeleteBtn" class="danger-btn hidden" type="button">删除标签</button>
+            <button id="tagCancelBtn" class="ghost-btn" type="button">取消</button>
+            <button class="primary-btn" type="submit">保存标签</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="tagDisplayModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop" data-close-tag-display="true"></div>
+      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="tagDisplayModalTitle">
+        <div class="modal-head">
+          <h3 id="tagDisplayModalTitle">选择展示标签</h3>
+          <div class="section-head-actions">
+            <button id="tagDisplaySelectAllBtn" class="text-btn" type="button">全选</button>
+            <button id="tagDisplaySelectNoneBtn" class="text-btn" type="button">全不选</button>
+            <button id="tagDisplayModalClose" class="text-btn" type="button">关闭</button>
+          </div>
+        </div>
+        <div class="toolbar-note">勾选要在左侧展示的标签。拖拽标签按钮可调整页面展示顺序。</div>
+        <div id="tagDisplayList" class="tag-display-list"></div>
+        <div class="modal-actions">
+          <button id="tagDisplayCancelBtn" class="ghost-btn" type="button">取消</button>
+          <button id="tagDisplaySaveBtn" class="primary-btn" type="button">保存设置</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tagReplaceModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop" data-close-tag-replace="true"></div>
+      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="tagReplaceModalTitle">
+        <div class="modal-head">
+          <h3 id="tagReplaceModalTitle">替换并删除标签</h3>
+          <button id="tagReplaceModalClose" class="text-btn" type="button">关闭</button>
+        </div>
+        <p id="tagReplaceMessage" class="toolbar-note"></p>
+        <label>
+          <span>替换成</span>
+          <select id="tagReplaceSelect"></select>
+        </label>
+        <div class="modal-actions">
+          <button id="tagReplaceCancelBtn" class="ghost-btn" type="button">取消</button>
+          <button id="tagReplaceConfirmBtn" class="primary-btn" type="button">替换并删除</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="qaModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop" data-close-qa="true"></div>
+      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="qaModalTitle">
+        <div class="modal-head">
+          <h3 id="qaModalTitle">新增问答</h3>
+          <button id="qaModalClose" class="text-btn" type="button">关闭</button>
+        </div>
+        <form id="qaForm" class="modal-form">
+          <input id="itemId" type="hidden" />
+          <label>
+            <span>问题</span>
+            <input id="questionInput" type="text" maxlength="500" required />
+          </label>
+          <label>
+            <span>答案</span>
+            <textarea id="answerInput" rows="5" maxlength="5000" required></textarea>
+          </label>
+          <div class="media-field">
+            <div class="field-head inline-field-head">
+              <span>图片/视频</span>
+              <label class="ghost-btn media-upload-btn" for="qaMediaInput">上传或追加</label>
+              <input id="qaMediaInput" type="file" accept="image/*,video/*" multiple hidden />
+            </div>
+            <div id="qaMediaPreview" class="media-preview-board"></div>
+          </div>
+          <div class="tag-select-field">
+            <div class="field-head inline-field-head">
+              <span>标签</span>
+              <button id="qaAddTagBtn" class="inline-add-btn" type="button">+</button>
+            </div>
+            <div id="selectedTags" class="selected-tags"></div>
+            <div class="tag-picker">
+              <input id="tagInput" type="text" placeholder="输入标签后回车，或从下拉建议中选择" />
+              <div id="tagSuggestions" class="tag-suggestions hidden"></div>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="resetBtn" class="ghost-btn" type="button">清空</button>
+            <button class="primary-btn" type="submit">保存</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="heroModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop" data-close-hero="true"></div>
+      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="heroModalTitle">
+        <div class="modal-head">
+          <h3 id="heroModalTitle">编辑页头文案</h3>
+          <button id="heroModalClose" class="text-btn" type="button">关闭</button>
+        </div>
+        <form id="heroForm" class="modal-form">
+          <label>
+            <span>文案内容</span>
+            <textarea id="heroTextInput" rows="4" maxlength="200" required></textarea>
+          </label>
+          <label>
+            <span>图标</span>
+            <select id="heroIconInput">
+              <option value="">无</option>
+              <option value="😂">😂</option>
+              <option value="😎">😎</option>
+              <option value="🔥">🔥</option>
+              <option value="✨">✨</option>
+              <option value="🧠">🧠</option>
+              <option value="📌">📌</option>
+              <option value="☕">☕</option>
+              <option value="🐟">🐟</option>
+              <option value="🐠">🐠</option>
+              <option value="🐡">🐡</option>
+              <option value="🐬">🐬</option>
+              <option value="🦈">🦈</option>
+              <option value="🌊">🌊</option>
+              <option value="🌈">🌈</option>
+              <option value="🌟">🌟</option>
+              <option value="🎯">🎯</option>
+              <option value="🎈">🎈</option>
+              <option value="🎉">🎉</option>
+              <option value="💡">💡</option>
+              <option value="🚀">🚀</option>
+              <option value="🍀">🍀</option>
+              <option value="🪴">🪴</option>
+            </select>
+          </label>
+          <label>
+            <span>字体</span>
+            <select id="heroFontInput">
+              <option value='"Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif'>清晰无衬线</option>
+              <option value='"Microsoft YaHei", "PingFang SC", sans-serif'>雅黑</option>
+              <option value='"Georgia", "Times New Roman", serif'>衬线</option>
+              <option value='"KaiTi", "STKaiti", serif'>楷体</option>
+              <option value='"SimHei", "Microsoft YaHei", sans-serif'>黑体</option>
+            </select>
+          </label>
+          <div class="hero-form-grid">
+            <label>
+              <span>字号</span>
+              <input id="heroSizeInput" type="number" min="12" max="40" step="1" />
+            </label>
+            <label>
+              <span>颜色</span>
+              <input id="heroColorInput" type="color" />
+            </label>
+          </div>
+          <div class="modal-actions">
+            <button id="heroResetBtn" class="ghost-btn" type="button">恢复默认</button>
+            <button id="heroCancelBtn" class="ghost-btn" type="button">取消</button>
+            <button class="primary-btn" type="submit">保存设置</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <div id="mediaPreviewModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop" data-close-media-preview="true"></div>
+      <div class="modal-dialog media-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="mediaPreviewTitle">
+        <div class="modal-head">
+          <h3 id="mediaPreviewTitle">媒体预览</h3>
+          <button id="mediaPreviewClose" class="text-btn" type="button">关闭</button>
+        </div>
+        <div id="mediaPreviewBody" class="media-preview-body"></div>
+        <div class="media-preview-footer">
+          <div id="mediaPreviewMeta" class="media-preview-meta"></div>
+          <div class="media-preview-tips">
+            <span>Esc 关闭</span>
+            <span>右键媒体可复制</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tagContextMenu" class="context-menu hidden" aria-hidden="true">
+      <button id="tagContextEdit" class="context-menu-item" type="button">编辑标签</button>
+      <button id="tagContextDelete" class="context-menu-item danger" type="button">删除标签</button>
+    </div>
+
+    <div id="confirmModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop" data-close-confirm="true"></div>
+      <div class="modal-dialog confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="modal-head">
+          <h3 id="confirmTitle">请确认</h3>
+          <button id="confirmClose" class="text-btn" type="button">关闭</button>
+        </div>
+        <p id="confirmMessage" class="confirm-message"></p>
+        <div class="modal-actions">
+          <button id="confirmCancel" class="ghost-btn" type="button">取消</button>
+          <button id="confirmOk" class="danger-btn" type="button">确认</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="importModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop" data-close-import="true"></div>
+      <div class="modal-dialog import-dialog" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+        <div class="modal-head">
+          <h3 id="importModalTitle">导入结果</h3>
+          <button id="importModalClose" class="text-btn" type="button">关闭</button>
+        </div>
+        <div id="importSummary" class="import-summary"></div>
+        <div id="importDetails" class="import-details"></div>
+        <div class="modal-actions">
+          <button id="importModalOk" class="primary-btn" type="button">知道了</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
